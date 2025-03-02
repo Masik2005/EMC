@@ -5,11 +5,12 @@ directory = console/
 check_format:
 	find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i {} +
 
-all: check_format
+build: check_format
 	$(compiler) $(flag) $(directory)*.c -o main
 
-start: all
+start: build
 	./main
 
 clean:
 	rm -rf main
+
