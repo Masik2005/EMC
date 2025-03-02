@@ -1,6 +1,6 @@
 compiler = gcc
 flag = -Wall -Werror -Wextra -std=c11
-directory = console
+directory = console/
 
 all:
 	$(compiler) $(flag=) $(directory)*.c -o main
