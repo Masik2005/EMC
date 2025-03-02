@@ -19,7 +19,7 @@ $(OBJDIR):
 # Форматирование кода
 format:
 	find . -type f -name "*.[ch]" | xargs clang-format --style=GNU -i --verbose
-
+	git add .
 # Компиляция библиотек
 $(OBJDIR)/%.o: %.c | $(OBJDIR) format
 	$(CC) $(CFLAGS) -c $< -o $@
