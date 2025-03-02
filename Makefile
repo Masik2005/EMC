@@ -3,8 +3,9 @@ CFLAGS = -Wall -Wextra -Iinclude -g
 OBJDIR = build
 SRCDIR = console
 
-# Находим все исходные файлы .c и .h
-SRC_FILES = $(wildcard $(SRCDIR)/*.c) $(wildcard $(SRCDIR)/*.h)
+# Исходные файлы библиотек
+LIB_SRCS = $(wildcard myBigChars/*.c myReadKey/*.c mySimpleComputer/*.c myTerm/*.c)
+LIB_OBJS = $(patsubst %.c, $(OBJDIR)/%.o, $(LIB_SRCS))
 
 # Основные файлы
 SRC = $(SRCDIR)/test.c
@@ -15,20 +16,21 @@ EXE = $(OBJDIR)/test
 $(OBJDIR):
 	mkdir -p $(OBJDIR)
 
-# Автоформатирование всех C и H файлов
+# Форматирование кода
 format:
-	@echo "Formatting source files..."
-	clang-format --style=GNU -i $(SRC_FILES)
+	find . -type f -name "*.[ch]" | xargs clang-format --style=GNU -i --verbose
 
-# Компиляция главного файла (с автоформатированием)
-$(OBJ): $(SRC) | $(OBJDIR)
-	make format
+# Компиляция библиотек
+$(OBJDIR)/%.o: %.c | $(OBJDIR) format
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Компиляция главного файла
+$(OBJ): $(SRC) | $(OBJDIR) format
 	$(CC) $(CFLAGS) -c $(SRC) -o $(OBJ)
 
-# Компоновка (с автоформатированием)
-$(EXE): $(OBJ)
-	make format
-	$(CC) $(OBJ) -o $(EXE)
+# Компоновка
+$(EXE): $(OBJ) $(LIB_OBJS)
+	$(CC) $(OBJ) $(LIB_OBJS) -o $(EXE)
 
 # Запуск
 run: $(EXE)
@@ -37,8 +39,5 @@ run: $(EXE)
 # Очистка
 clean:
 	rm -rf $(OBJDIR)
-
-# Полная сборка с автоформатированием
-all: format $(EXE)
 
 .PHONY: clean run format
