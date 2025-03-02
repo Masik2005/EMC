@@ -1,12 +1,12 @@
 stages:
-  - checkFormat
   - build
+  - checkFormat
 
 checkFormat:
   stage: checkFormat
   script:
     - apk add clang-extra-tools
-    - find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i {} +
+    - find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -n {} +
 
 build:
   stage: build

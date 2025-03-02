@@ -2,15 +2,13 @@ compiler = gcc
 flag = -Wall -Werror -Wextra -std=c11
 directory = console/
 
-check_format:
+all:
+	$(compiler) $(flag=) $(directory)*.c -o main
+
+start:
 	find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i {} +
-
-build: check_format
-	$(compiler) $(flag) $(directory)*.c -o main
-
-start: build
+	$(compiler) $(flag=) $(directory)*.c -o main
 	./main
 
 clean:
 	rm -rf main
-
