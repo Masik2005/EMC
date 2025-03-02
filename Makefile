@@ -1,43 +1,34 @@
+# Makefile для сборки программы Hello World
+
 CC = gcc
-CFLAGS = -Wall -Wextra -Iinclude -g
-OBJDIR = build
-SRCDIR = console
+CFLAGS = -Wall -g
+OBJ = test.o
 
-# Исходные файлы библиотек
-LIB_SRCS = $(wildcard myBigChars/*.c myReadKey/*.c mySimpleComputer/*.c myTerm/*.c)
-LIB_OBJS = $(patsubst %.c, $(OBJDIR)/%.o, $(LIB_SRCS))
+# Программа для форматирования
+FORMATTER = clang-format
 
-# Основные файлы
-SRC = $(SRCDIR)/test.c
-OBJ = $(OBJDIR)/test.o
-EXE = $(OBJDIR)/test
+# Шаблон для форматирования
+FORMAT_FILES = $(shell find . -type f -name "*.[ch]")
 
-# Создание папки build
-$(OBJDIR):
-	mkdir -p $(OBJDIR)
+# Цель по умолчанию
+all: format test
 
-# Форматирование кода
-format:
-	find . -type f -name "*.[ch]" | xargs clang-format --style=GNU -i --verbose
-	git add .
-# Компиляция библиотек
-$(OBJDIR)/%.o: %.c | $(OBJDIR) format
+# Сборка исполнимого файла
+test: $(OBJ)
+	$(CC) $(OBJ) -o test
+
+# Компиляция исходников в объектные файлы
+%.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Компиляция главного файла
-$(OBJ): $(SRC) | $(OBJDIR) format
-	$(CC) $(CFLAGS) -c $(SRC) -o $(OBJ)
-
-# Компоновка
-$(EXE): $(OBJ) $(LIB_OBJS)
-	$(CC) $(OBJ) $(LIB_OBJS) -o $(EXE)
-
-# Запуск
-run: $(EXE)
-	./$(EXE)
-
-# Очистка
+# Очистка объектных и исполнимых файлов
 clean:
-	rm -rf $(OBJDIR)
+	rm -f $(OBJ) test
 
-.PHONY: clean run format
+# Форматирование исходных файлов
+format:
+	$(FORMATTER) --style=GNU -i --verbose $(FORMAT_FILES)
+
+# Цель для проверки форматирования (выход с ошибкой, если формат не соблюдён)
+check-format:
+	$(FORMATTER) --style=GNU -n $(FORMAT_FILES)
