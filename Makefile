@@ -2,13 +2,17 @@ compiler = gcc
 flag = -Wall -Werror -Wextra -std=c11
 directory = console/
 
-all:
-	$(compiler) $(flag=) $(directory)*.c -o main
+all: main
 
-start:
+main.o: $(directory)main.c
+	$(compiler) $(flag) -c $(directory)main.c -o main.o
+
+main: main.o
+	$(compiler) $(flag) -o main main.o
+
+start: main
 	find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i {} +
-	$(compiler) $(flag=) $(directory)*.c -o main
 	./main
 
 clean:
-	rm -rf main
+	rm -f main main.o
