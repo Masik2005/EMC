@@ -1,6 +1,6 @@
 compiler = gcc
 flag = -Wall -Werror -Wextra -std=c11
-SRC = src/
+SRC = console/
 OBJ = obj/
 
 check_format:
