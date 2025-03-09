@@ -13,5 +13,5 @@ build:
   script:
     - apk update 
     - apk add --no-cache make gcc musl-dev
-    - make all
+    - make build
     - ./main
