@@ -6,5 +6,5 @@
 *.out
 *.bin
 
-#Папка build
 build/
+.vscode/
