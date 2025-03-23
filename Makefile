@@ -1,25 +1,34 @@
-compiler = gcc
-flag = -Wall -Werror -Wextra -std=c11
-SRC = console/
-OBJ = obj/
-TEST = console/test
+CFLAGS = -Wall -Wextra -std=c99
 
-all: build
-check_format:
-	find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i {} +
+LIB_DIR = mySimpleComputer
+SRC_DIR = console
+INCLUDE_DIR = include
 
-$(OBJ):
-	mkdir -p $(OBJ)
+all: $(SRC_DIR)/pr01
 
-$(OBJ)/%.o: $(SRC)%.c | $(OBJ)
-	$(compiler) $(flag) -c $< -o $@
+format:
+	find . -type f \( -name '*.c' -o -name '*.h' \) | xargs clang-format --style=GNU -i --verbose
 
-build: $(OBJ) $(patsubst $(SRC)%.c, $(OBJ)/%.o, $(wildcard $(SRC)*.c))
-	$(compiler) $(flag) $(OBJ)/*.o -o $(TEST)
+$(SRC_DIR)/pr01: $(SRC_DIR)/pr01.o $(LIB_DIR)/mySimpleComputer1.o $(LIB_DIR)/mySimpleComputer2.o $(LIB_DIR)/mySimpleComputer3.o $(LIB_DIR)/mySimpleComputer4.o
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -o $@ $^
 
-start: check_format build
-	./$(TEST)
+$(SRC_DIR)/pr01.o: $(SRC_DIR)/pr01.c
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+
+$(LIB_DIR)/mySimpleComputer1.o: $(LIB_DIR)/mySimpleComputer1.c $(INCLUDE_DIR)/mySimpleComputer.h
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+
+$(LIB_DIR)/mySimpleComputer2.o: $(LIB_DIR)/mySimpleComputer2.c $(INCLUDE_DIR)/mySimpleComputer.h
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+
+$(LIB_DIR)/mySimpleComputer3.o: $(LIB_DIR)/mySimpleComputer3.c $(INCLUDE_DIR)/mySimpleComputer.h
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+
+$(LIB_DIR)/mySimpleComputer4.o: $(LIB_DIR)/mySimpleComputer4.c $(INCLUDE_DIR)/mySimpleComputer.h
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
 
 clean:
-	rm -rf $(TEST)
-	rm -rf $(OBJ)
+	rm -f $(LIB_DIR)/*.o $(SRC_DIR)/*.o $(SRC_DIR)/pr01
+
+run:
+	$(SRC_DIR)/pr01
