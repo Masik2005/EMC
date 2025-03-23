@@ -27,7 +27,7 @@ main ()
   for (int i = 0; i < iterator; i++)
     {
       int address = rand () % 127;
-      int value = (rand() % 32768) - 16384;
+      int value = (rand () % 32768) - 16384;
       sc_memorySet (address, value);
     }
   sc_memorySave ("mySimpleComputer/DataBase.dat");
