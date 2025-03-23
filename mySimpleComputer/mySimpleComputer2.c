@@ -1,3 +1,5 @@
+#include "../include/mySimpleComputer.h"
+
 int FlagRegister[REG_COUNT];
 
 int

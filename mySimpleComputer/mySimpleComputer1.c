@@ -1,3 +1,5 @@
+#include "../include/mySimpleComputer.h"
+
 int flags = 0;            // Регистр флагов
 int Accumulator = 0;      // Аккумулятор
 int CounterForComand = 0; // Счетчик команд

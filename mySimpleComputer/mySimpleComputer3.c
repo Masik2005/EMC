@@ -1,3 +1,5 @@
+#include "../include/mySimpleComputer.h"
+
 int
 sc_commandValidate (int command)
 {

@@ -1,3 +1,5 @@
+#include "../include/mySimpleComputer.h"
+
 void
 printCell (int address)         // Функция для вывода содержимого ячейки памяти по указанному адресу
 {
