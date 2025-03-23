@@ -28,7 +28,7 @@ extern int Accumulator;                     // Аккумулятор
 extern int CounterForComand;                // Счетчик команд
 extern int RAM[N];
 
-//блок озу
+// блок озу
 void printRAM ();
 
 int sc_memoryInit (void); // всё зануляет
