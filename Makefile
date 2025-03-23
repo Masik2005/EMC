@@ -1,4 +1,5 @@
-CFLAGS = -Wall -Wextra -std=c99
+CC = gcc
+CFLAGS = -Wall -Wextra -Werror
 
 LIB_DIR = mySimpleComputer
 SRC_DIR = console
@@ -31,4 +32,6 @@ clean:
 	rm -f $(LIB_DIR)/*.o $(SRC_DIR)/*.o $(SRC_DIR)/pr01
 
 run:
+	make clean
+	make 
 	$(SRC_DIR)/pr01

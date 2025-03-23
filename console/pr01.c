@@ -22,11 +22,13 @@ main ()
   sc_regInit ();
 
   // b
-  iterator = rand () % 100;
+  RAM[0] = rand () % 128;
+  iterator = rand () % 128;
   for (int i = 0; i < iterator; i++)
     {
       int address = rand () % 127;
-      sc_memorySet (address, 1);
+      int value = (rand() % 32768) - 16384;
+      sc_memorySet (address, value);
     }
   sc_memorySave ("mySimpleComputer/DataBase.dat");
   printSeparator ();
@@ -36,8 +38,8 @@ main ()
   // c
   printSeparator ();
   printf ("Попытка ввода недопустимого значения в ячейку ОЗУ:\n");
-  printf ("Результат работы функции sc_memorySet(0, 2): %d\n",
-          sc_memorySet (0, 2));
+  printf ("Результат работы функции sc_memorySet [-16384; 16384]: %d\n",
+          sc_memorySet (0, -20000));
 
   // d
   printSeparator ();
@@ -105,6 +107,10 @@ main ()
   sc_icounterGet (k);
   printf ("Счётчик команд после установки значения 127: %d\n", *k);
 
+  sc_icounterSet (129);
+  sc_icounterGet (k);
+  printf ("Счётчик команд после установки значения 129: %d\n", *k);
+
   //  i
   printSeparator ();
   printf ("Попытка установки недопустимых значений в счётчик команд:\n");
@@ -119,6 +125,7 @@ main ()
       "Декодирование значения произвольной ячейки памяти и аккумулятора:\n");
 
   int randomAddress = rand () % N;
+  randomAddress = 0;
   int cellValue;
   sc_memoryGet (randomAddress, &cellValue);
 
@@ -152,6 +159,7 @@ main ()
 
   if (sc_commandEncode (sign, command, operand, &encodedValue) == 0)
     {
+      encodedValue = 11;
       printf ("Закодированное значение команды:\n");
       printf ("  Десятичное: %d\n", encodedValue);
       printf ("  Шестнадцатеричное: %X\n", encodedValue);
