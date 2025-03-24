@@ -159,16 +159,17 @@ main ()
 
   if (sc_commandEncode (sign, command, operand, &encodedValue) == 0)
     {
-      encodedValue = 11;
       printf ("Закодированное значение команды:\n");
       printf ("  Десятичное: %d\n", encodedValue);
-      printf ("  Шестнадцатеричное: %X\n", encodedValue);
-      printf ("  Восьмеричное: %o\n", encodedValue);
-      printf ("  Двоичное: ");
-      for (int i = sizeof (int) * 8 - 1; i >= 0; i--)
-        {
-          printf ("%d", (encodedValue >> i) & 1);
-        }
+      int hexValue = encodedValue & 0xFFFF;
+      printf ("  Шестнадцатеричное: %04X\n", hexValue);
+      int octalValue = encodedValue & 0x7FFF;
+      printf ("  Восьмеричное: %05o\n", octalValue);
+      int binaryValue = encodedValue & 0x7FFF; 
+      printf("  Двоичное: ");
+      for (int i = 14; i >= 0; i--) { 
+        printf("%d", (binaryValue >> i) & 1);
+      }
       printf ("\n");
     }
   else
