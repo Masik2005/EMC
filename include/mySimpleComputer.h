@@ -1,13 +1,17 @@
 #pragma once
+
+#ifndef MYSIMPLECOMPUTER_H
+#define MYSIMPLECOMPUTER_H
+
+#include "myTerm.h" // Подключение библиотеки для работы с терминалом
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef MYSIMPLECOMPUTER_H
-#define MYSIMPLECOMPUTER_H
-
 #define N 128
+#define MAX_VALUE 16383  // 011111111111111 (0x3FFF)
+#define MIN_VALUE -16384 // 100000000000000 (0x4000)
 
 #define FLAG_ZERO 0x01 // флаг нуля (ошибка деления на 0)
 #define FLAG_OVERFLOW 0x02 // флаг переполнения
@@ -28,7 +32,6 @@ extern int Accumulator;                     // Аккумулятор
 extern int CounterForComand;                // Счетчик команд
 extern int RAM[N];
 
-// блок озу
 void printRAM ();
 
 int sc_memoryInit (void); // всё зануляет
@@ -41,7 +44,7 @@ int sc_memorySave (char *filename); // запись в бинарник
 
 int sc_memoryLoad (char *filename); // читает из бинарника
 
-// блок регистров
+// блок 2
 
 int sc_regInit (void); // инициализирует регистр флагов нулями по-умолчанию
 
@@ -64,7 +67,7 @@ int sc_icounterSet (int value); // устанавливает значение �
 
 int sc_icounterGet (int *value); // возвращает значение счетчика команд
 
-// блок устройства управления
+// блок 3
 
 int
 sc_commandValidate (int command); // Проверяет корректность значения команды.
@@ -81,18 +84,18 @@ int sc_commandDecode (
                    // значения. Проверяет корректность декодированных значений.
                    // Возвращает статус выполнения.
 
-// блок ввода-вывода
+// блок 4
 
-void printCell (int address); // выводит на экран содержимое ячейки оперативной
-                              // // памяти по указанному адресу
-
-void printFlags (void); // выводит значения флагов
-
-void printDecodedCommand (
-    int value); // выводит переданное значение в разных системах счисления
-
-void printAccumulator (void); // выводит значение аккумулятора
-
-void printCounters (void); // выводит значение счетчика команд
+void
+printCell (int address, enum colors fg,
+           enum colors bg); // выводит содержимое ячейки памяти с учетом цветов
+void printFlags (int value); // выводит значения флагов в нужном месте экрана
+void printDecodedCommand (int value); // выводит значения в нужном месте экрана
+void
+printAccumulator (void); // выводит значение аккумулятора в нужном месте экрана
+void
+printCounters (void); // выводит значение счетчика команд в нужном месте экрана
+void printTerm ();    // выводит строку в блок "IN—OUT"
+void printCommand (void); // выводит результат декодирования ячейки памяти
 
 #endif

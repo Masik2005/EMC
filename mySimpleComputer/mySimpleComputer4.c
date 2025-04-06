@@ -1,59 +1,242 @@
 #include "../include/mySimpleComputer.h"
 
+char bin[16];
+
+char *
+binaryToHex (const char *binary)
+{
+  if (binary == NULL || *binary == '\0')
+    {
+      return NULL;
+    }
+
+  while (*binary == '0')
+    {
+      binary++;
+    }
+
+  if (*binary == '\0')
+    {
+      char *result = malloc (2);
+      strcpy (result, "0");
+      return result;
+    }
+
+  int binLen = strlen (binary);
+
+  int paddedLength = (binLen % 4 == 0) ? binLen : binLen + (4 - binLen % 4);
+  char *paddedBinary = malloc (paddedLength + 1);
+
+  int zerosToAdd = paddedLength - binLen;
+  memset (paddedBinary, '0', zerosToAdd);
+  strcpy (paddedBinary + zerosToAdd, binary);
+
+  int hexLen = paddedLength / 4;
+  char *hex = malloc (hexLen + 1);
+  hex[hexLen] = '\0';
+
+  const char *hexTable = "0123456789ABCDEF";
+
+  for (int i = 0; i < hexLen; i++)
+    {
+      int value = 0;
+      for (int j = 0; j < 4; j++)
+        {
+          value = (value << 1) | (paddedBinary[i * 4 + j] - '0');
+        }
+      hex[i] = hexTable[value];
+    }
+
+  free (paddedBinary);
+  return hex;
+}
+
 void
-printCell (int address) // Функция для вывода содержимого ячейки памяти по
-                        // указанному адресу
+printCell (int address, enum colors fg, enum colors bg)
 {
   if (address < 0 || address >= N)
     {
       fprintf (stderr, "Error: Invalid address: %d\n", address);
       return;
     }
+
+  int row = address / 10 + 2;
+  int col = (address % 10) * 6 + 5;
+
+  mt_gotoXY (row, col);
+  mt_setfgcolor (fg);
+  mt_setbgcolor (bg);
+
   int value = RAM[address];
-  int sign = (value >> (COMMAND_BITS + OPERAND_BITS)) & ((1 << SIGN_BITS) - 1);
-  int instruction = (value >> OPERAND_BITS) & ((1 << COMMAND_BITS) - 1);
-  int operand = value & ((1 << OPERAND_BITS) - 1);
-  printf ("Address: %03d | Value (raw): %05d | Sign: %d | Instruction: %02d | "
-          "Operand: %03d\n",
-          address, value, sign, instruction, operand);
+  char sign = (value < 0) ? '-' : '+';
+  value = (value < 0) ? -value : value;
+
+  printf ("%c%04X", sign, value);
+
+  mt_setdefaultcolor ();
 }
 
 void
-printFlags ()
+printFlags (int value)
 {
+  if (value == 0)
+    {
+      flags |= FLAG_ZERO; // Установить флаг ZERO
+    }
+  else
+    {
+      flags &= ~FLAG_ZERO; // Сбросить флаг ZERO
+    }
+
+  if (value < 0)
+    {
+      flags |= FLAG_OVERFLOW; // Установить флаг OVERFLOW
+    }
+  else
+    {
+      flags &= ~FLAG_OVERFLOW; // Сбросить флаг OVERFLOW
+    }
+
+  if (value < MIN_VALUE || value > MAX_VALUE)
+    {
+      flags |= FLAG_MEMORY; // Установить флаг MEMORY (ошибка памяти)
+    }
+  else
+    {
+      flags &= ~FLAG_MEMORY; // Сбросить флаг MEMORY
+    }
+
+  mt_gotoXY (2, 90);
+  mt_setfgcolor (RED);
   printf ("Флаги: ");
-  printf ("%c ", (flags & FLAG_ZERO) ? '0' : '_');
-  printf ("%c ", (flags & FLAG_OVERFLOW) ? 'P' : '_');
-  printf ("%c ", (flags & FLAG_MEMORY) ? 'M' : '_');
-  printf ("%c ", (flags & FLAG_IGNORE) ? 'T' : '_');
-  printf ("%c\n", (flags & FLAG_ERROR) ? 'E' : '_');
+  mt_setdefaultcolor ();
+  mt_gotoXY (3, 90);
+  printf ("%c ", (flags & FLAG_ZERO) ? '0' : '_');     // ZERO
+  printf ("%c ", (flags & FLAG_OVERFLOW) ? 'P' : '_'); // OVERFLOW
+  printf ("%c ", (flags & FLAG_MEMORY) ? 'M' : '_');   // MEMORY
+  printf ("%c ", (flags & FLAG_IGNORE) ? 'T' : '_');   // IGNORE
+  printf ("%c\n", (flags & FLAG_ERROR) ? 'E' : '_');   // ERROR
 }
-// Функция для вывода переданного значения в разных системах счисления
+
 void
 printDecodedCommand (int value)
 {
-  printf ("Decimal: %d\n", value);
-  printf ("Octal: %o\n", value);
-  printf ("Hexadecimal: %X\n", value);
+  mt_gotoXY (15, 5);
+  mt_setfgcolor (RED);
+  printf ("Decoded Command: ");
+  mt_setdefaultcolor ();
+  mt_gotoXY (16, 5);
 
-  printf ("Binary: ");
-  for (int i = sizeof (int) * 8 - 1; i >= 0; i--)
+  uint16_t binary = (value & 0x7FFF);
+  for (int i = 14; i >= 0; i--)
     {
-      printf ("%d", (value >> i) & 1);
+      bin[14 - i] = (binary & (1 << i)) ? '1' : '0';
     }
-  printf ("\n");
+  bin[15] = '\0';
+
+  char hex[5];
+  sprintf (hex, "%04X", binary);
+
+  char oct[6];
+  sprintf (oct, "%05o", binary);
+
+  printf ("dec: %05d | oct: %s | hex: %s | bin: %s\n", value, oct, hex, bin);
 }
 
-// Функция для вывода значения аккумулятора
 void
 printAccumulator (void)
 {
-  printf ("Accumulator: %d\n", Accumulator);
+  mt_gotoXY (2, 70);
+  mt_setfgcolor (RED);
+  printf ("Accumulator: ");
+  mt_setdefaultcolor ();
+  mt_gotoXY (3, 70);
+  char sign = '+';
+  printf ("sc: %c%04X hex: %X", sign, Accumulator, Accumulator);
 }
 
-// Функция для вывода значения счетчика команд
 void
 printCounters (void)
 {
-  printf ("Comand Counter: %d\n", CounterForComand);
+  mt_gotoXY (4, 70);
+  mt_setfgcolor (RED);
+  printf ("Command Counter: ");
+  mt_setdefaultcolor ();
+  mt_gotoXY (5, 70);
+  char sign = '+';
+  printf ("T: %02d, IC: %c%04X", CounterForComand, sign, CounterForComand);
+}
+
+void
+printCommand (void)
+{
+  mt_gotoXY (4, 90);
+  int value = RAM[CounterForComand];
+  int sign, command, operand;
+  sc_commandDecode (value, &sign, &command, &operand);
+
+  mt_setfgcolor (RED);
+  printf ("Command: ");
+  mt_setdefaultcolor ();
+  mt_gotoXY (5, 90);
+
+  // Проверка на ошибку команды
+  if (sc_commandValidate (command) == -1)
+    {
+      printf ("! ");
+    }
+
+  // Вывод знака
+  printf ("%c ", (bin[0] == '1') ? '-' : '+');
+
+  // Разбиваем bin на a и b
+  char a[8] = { 0 }; // 7 бит + '\0' (дополним до 8)
+  char b[8] = { 0 }; // 7 бит + '\0'
+
+  // Копируем a (bin[1..7])
+  for (int i = 0; i < 7; i++)
+    {
+      a[i] = bin[i + 1];
+    }
+
+  // Копируем b (bin[8..14])
+  for (int i = 0; i < 7; i++)
+    {
+      b[i] = bin[i + 8];
+    }
+
+  char *hexA = binaryToHex (a);
+  char *hexB = binaryToHex (b);
+
+  printf ("%s : %s", hexA, hexB);
+
+  free (hexA);
+  free (hexB);
+}
+
+void
+printTerm ()
+{
+  mt_gotoXY (17, 7);
+  mt_setfgcolor (GREEN);
+  printf ("IN/OUT: ");
+  mt_setdefaultcolor ();
+
+  int cells_to_display[] = { 0, 1, 2, 3, 4, 10, 15 };
+  int num_cells = sizeof (cells_to_display) / sizeof (cells_to_display[0]);
+
+  for (int i = 0; i < num_cells; i++)
+    {
+      int cell_index = cells_to_display[i];
+      int value = RAM[cell_index];
+      char sign = (value < 0) ? '-' : '+';
+      value = (value < 0) ? -value : value;
+
+      mt_setfgcolor (WHITE);
+      mt_setbgcolor (BLACK);
+
+      mt_gotoXY (18 + i, 5);
+      printf ("%02d > %c%04X", cell_index, sign, value);
+    }
+  mt_setdefaultcolor ();
 }
