@@ -38,4 +38,6 @@ clean:
 	rm -f $(LIB_DIR)/*.o $(SRC_DIR)/*.o $(SRC_DIR)/pr01 $(TERM_DIR)/*.o 
 
 run:
+	make clean
+	make
 	$(SRC_DIR)/pr01

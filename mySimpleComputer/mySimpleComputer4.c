@@ -51,6 +51,77 @@ binaryToHex (const char *binary)
   return hex;
 }
 
+char *
+decimalToBinary (int num)
+{
+  char *binary = (char *)malloc (17 * sizeof (char));
+  if (!binary)
+    return NULL;
+
+  unsigned int unum = (num < 0) ? -num : num;
+
+  for (int i = 14; i >= 1; i--)
+    {
+      binary[i] = (unum % 2) ? '1' : '0';
+      unum /= 2;
+    }
+
+  binary[0] = (num < 0) ? '1' : '0';
+
+  if (num < 0)
+    {
+      for (int i = 1; i < 15; i++)
+        {
+          binary[i] = (binary[i] == '0') ? '1' : '0';
+        }
+
+      int carry = 1;
+      for (int i = 14; i >= 1; i--)
+        {
+          if (carry == 0)
+            break;
+          if (binary[i] == '0')
+            {
+              binary[i] = '1';
+              carry = 0;
+            }
+          else
+            {
+              binary[i] = '0';
+            }
+        }
+    }
+
+  binary[15] = '\0';
+  return binary;
+}
+
+void
+bin_to_hex (const char mas[7], char out[3])
+{
+  int decimal = 0;
+
+  for (int i = 0; i < 7; i++)
+    {
+      if (mas[i] == '1')
+        {
+          decimal = (decimal << 1) | 1;
+        }
+      else if (mas[i] == '0')
+        {
+          decimal = (decimal << 1);
+        }
+      else
+        {
+          out[0] = out[1] = '?';
+          out[2] = '\0';
+          return;
+        }
+    }
+
+  snprintf (out, 3, "%02X", decimal);
+}
+
 void
 printCell (int address, enum colors fg, enum colors bg)
 {
@@ -67,11 +138,28 @@ printCell (int address, enum colors fg, enum colors bg)
   mt_setfgcolor (fg);
   mt_setbgcolor (bg);
 
-  int value = RAM[address];
-  char sign = (value < 0) ? '-' : '+';
-  value = (value < 0) ? -value : value;
+  char *bin = decimalToBinary (RAM[address]);
+  char output[6], hex1[3], hex2[3];
+  ;
+  output[0] = (RAM[address] < 0) ? '-' : '+';
 
-  printf ("%c%04X", sign, value);
+  char a[7], b[7];
+  for (int j = 0; j < 7; j++)
+    {
+      a[j] = bin[j + 1];
+      b[j] = bin[j + 8];
+    }
+
+  bin_to_hex (a, hex1);
+  bin_to_hex (b, hex2);
+
+  output[1] = hex1[0];
+  output[2] = hex1[1];
+  output[3] = hex2[0];
+  output[4] = hex2[1];
+  output[5] = '\0';
+
+  printf ("%s", output);
 
   mt_setdefaultcolor ();
 }
@@ -81,20 +169,20 @@ printFlags (int value)
 {
   if (value == 0)
     {
-      flags |= FLAG_ZERO; // Установить флаг ZERO
+      flags |= FLAG_ZERO;
     }
   else
     {
-      flags &= ~FLAG_ZERO; // Сбросить флаг ZERO
+      flags &= ~FLAG_ZERO;
     }
 
   if (value < 0)
     {
-      flags |= FLAG_OVERFLOW; // Установить флаг OVERFLOW
+      flags |= FLAG_OVERFLOW;
     }
   else
     {
-      flags &= ~FLAG_OVERFLOW; // Сбросить флаг OVERFLOW
+      flags &= ~FLAG_OVERFLOW;
     }
 
   if (value < MIN_VALUE || value > MAX_VALUE)

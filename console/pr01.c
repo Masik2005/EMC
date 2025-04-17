@@ -31,9 +31,9 @@ main ()
   sc_accumulatorInit ();
   sc_icounterInit ();
 
-  int value = -1;
-  sc_memorySet (10, 1111);
+  int value = 16383;
   sc_memorySet (EDITABLE_CELL, value);
+  sc_memorySet (10, 1111);
   sc_memorySet (1, -16384);
   sc_memorySet (2, 16383);
   sc_memorySet (15, 9999);

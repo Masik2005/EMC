@@ -9,6 +9,7 @@
 #define MIN_SCREEN_COLS 100
 #define EDITABLE_CELL 0
 #define IN_OUT_COUNT 7
+#define COMMAND_CELL CounterForComand
 
 enum colors
 {
