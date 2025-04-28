@@ -1,6 +1,6 @@
-#объектные файлы 
-*.o
-*.exe
-*.out
-*/*.o
-.vscode/
+main
+.DS_Store
+mySimpleComputer/bin/*
+console
+display/bin/
+additionLab/lab5/keycodes
