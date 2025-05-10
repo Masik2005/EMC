@@ -20,8 +20,8 @@ fullFlagMyBigChars = -DBSSTRLEN -DBSPRINTA -DBCBOX -DBCSETBIGCHARSPOS -DBCBIGCHA
 display: 
 	make clean
 	mkdir -p $(executableDirectory)
-	sudo $(compil) $(flag) mySimpleComputer/src/*.c myTerm/src/*.c myBigChars/src/*.c myBigChars/font/font.c display/src/*.c display/src/ellement/*.c -o $(executableDirectory)display -lncurses
-	sudo ./$(executableDirectory)display
+	$(compil) $(flag) mySimpleComputer/src/*.c myTerm/src/*.c myBigChars/src/*.c myBigChars/font/font.c display/src/*.c display/src/ellement/*.c -o $(executableDirectory)display -lncurses
+	./$(executableDirectory)display
 
 clean: 
 	rm -rf $(executableDirectory)
