@@ -1,68 +1,61 @@
+#include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <termios.h>
+#include <unistd.h>
+
 #ifndef MYREADKEY_H
 #define MYREADKEY_H
 
-#include <termios.h>
-
-typedef enum keys
+enum keys
 {
-  KEY_NONE = 0,
-  KEY_A = 1,
-  KEY_B,
-  KEY_C,
-  KEY_D,
-  KEY_E,
-  KEY_F,
-  KEY_G,
-  KEY_H,
-  KEY_I,
-  KEY_J,
-  KEY_K,
-  KEY_L,
-  KEY_M,
-  KEY_N,
-  KEY_O,
-  KEY_P,
-  KEY_Q,
-  KEY_R,
-  KEY_S,
-  KEY_T,
-  KEY_U,
-  KEY_V,
-  KEY_W,
-  KEY_X,
-  KEY_Y,
-  KEY_Z,
-  KEY_0,
-  KEY_1,
-  KEY_2,
-  KEY_3,
-  KEY_4,
-  KEY_5,
-  KEY_6,
-  KEY_7,
-  KEY_8,
-  KEY_9,
-  KEY_PLUS,
-  KEY_MINUS,
-  KEY_ENTER,
-  KEY_BACKSPACE,
-  KEY_ESC,
-  KEY_F5,
-  KEY_F6,
-  KEY_LEFT,
-  KEY_RIGHT,
-  KEY_UP,
-  KEY_DOWN
-} key_t;
+    KEY_LETTER, // Буквенно-цифровые символы
+    KEY_F5,     // F5
+    KEY_F6,     // F6
+    KEY_UP,     // Стрелка вверх
+    KEY_DOWN,   // Стрелка вниз
+    KEY_LEFT,   // Стрелка влево
+    KEY_RIGHT,  // Стрелка вправо
+    KEY_ENTER,  // Enter
+    KEY_ESC,    // Escape
+    KEY_UNKNOWN // Неизвестная клавиша
+};
 
-int rk_readkey (key_t *key);
+static struct
+{
+    char letter; // Сохраненный символ (если KEY_LETTER)
+} key_extra_info;
 
-int rk_mytermsave (void);
+int rk_readkey (enum keys *key); // определяет что за клавиша нажата
 
-int rk_mytermrestore (void);
+int rk_mytermsave (void); // сохраняет настройки терминала
 
+int rk_mytermrestore (void); // восстанавливает настройи терминала
+
+// управляет режимами терминала:
+// regime: 1 - неканонический режим, 0 - канонический
+// vtime и vmin: параметры таймаута для неканонического режима
+// echo: 0 - отключить эхо, 1 - включить
+// sigint: 0 - отключить обработку Ctrl+C, 1 - включить
 int rk_mytermregime (int regime, int vtime, int vmin, int echo, int sigint);
 
+// безопасный ввод числового значения:
+// Читает только цифры
+// Поддерживает бекспес для исправления
+// Имеет таймаут (в десятых долях секунды)
+// Возвращает:
+// 0 при успешном вводе
+//-1 при ошибке
+//-2 при таймауте
 int rk_readvalue (int *value, int timeout);
+
+// доп функции
+char rk_get_letter (); // Функция для получения символа (если была нажата
+                       // буква/цифра)
+void rk_clear_letter (); // Функция для очистки сохраненного символа
 
 #endif

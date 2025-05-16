@@ -1,62 +1,262 @@
-CFLAGS = -Wall -Wextra -std=c99
+compil = gcc
+flag = -Wall -Wextra -Wno-unused-variable -std=c11 -I.include/
+directory = src/
+object = obj/
 
-LIB_DIR = mySimpleComputer
-SRC_DIR = console
-INCLUDE_DIR = include
-TERM_DIR = myTerm
-CHARS_DIR = myBigChars
-KEYS_DIR = myReadKey
+ifeq ($(origin ADD_LUTIL), environment)
+    flag += -lutil
+endif
 
-FONT_GEN = $(SRC_DIR)/font
-FONT_BIN = $(SRC_DIR)/font.bin
+executableDirectory = console/
+testDirectory = testFunction/
 
-LIB_OBJS = $(LIB_DIR)/mySimpleComputer.o \
-           $(LIB_DIR)/mySimpleComputer2.o \
-           $(LIB_DIR)/mySimpleComputer3.o \
-           $(LIB_DIR)/mySimpleComputer4.o \
-           $(TERM_DIR)/myTerm.o \
-           $(CHARS_DIR)/myBigChars.o \
-		   $(KEYS_DIR)/myReadKey.o \
+fullFlagMyTerm = -DCLRSCR -DGOTOXY -DGETSCREENSIZE -DSETFGCOLOR -DSETBGCOLOR -DSETDEFAULTCOLOR -DSETCURSORVISIBLE -DDELLINE -DPRINTCELL -DPRINTFLAGS -DPRINTDECODEDCOMMAND -DPRINTACCUMULATOR -DPRINTCOUNTERS -DPRINTTERM -DPRINTCOMMAND
+fullFlagMyBigChars = -DBSSTRLEN -DBSPRINTA -DBCBOX -DBCSETBIGCHARSPOS -DBCBIGCHARSWRITE -DBCBIGCHARREAD
+fullFlagMyReadkey = -DMYTERMRESTOREandSAVE -DRKREADVALUE -DRKMYTERMREGIME
 
-all: $(SRC_DIR)/pr01 $(FONT_BIN)
+#ОБЩИЕ СТАДИИ
 
-format:
-	find . -type f \( -name '*.c' -o -name '*.h' \) | xargs clang-format --style=GNU -i --verbose
+.PHONY: display SimpleAssembler
 
-$(SRC_DIR)/pr01: $(SRC_DIR)/pr01.o $(LIB_OBJS) $(TERM_DIR)/myTerm.o $(CHARS_DIR)/myBigChars.o $(KEYS_DIR)/myReadKey.o
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -o $@ $^
+display: 
+	make clean
+	mkdir -p $(executableDirectory)
+	sudo $(compil) $(flag) mySimpleComputer/src/*.c myTerm/src/*.c myBigChars/src/*.c myBigChars/font/font.c myReadkey/*.c controlDevice/src/*.c display/src/*.c display/src/ellement/*.c -o $(executableDirectory)display -lncurses
+	sudo ./$(executableDirectory)display
 
-$(FONT_BIN): $(SRC_DIR)/font.c $(CHARS_DIR)/myBigChars.o $(TERM_DIR)/myTerm.o
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -o font_generator $(SRC_DIR)/font.c $(CHARS_DIR)/myBigChars.o $(TERM_DIR)/myTerm.o
-	./font_generator
-	mv font.bin $(FONT_BIN)
+clean: 
+	rm -rf $(executableDirectory)
+	rm -rf $(object)
+	rm -rf *.a
 
-$(SRC_DIR)/pr01.o: $(SRC_DIR)/pr01.c
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+clang-format:
+	make clean
+	find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i {} +
 
-$(LIB_DIR)/mySimpleComputer.o: $(LIB_DIR)/mySimpleComputer.c $(INCLUDE_DIR)/mySimpleComputer.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+library:
+	mkdir $(object)
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer.c -o $(object)/mySimpleComputer.o
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer_block2.c -o $(object)/mySimpleComputer_block2.o
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer_block3.c -o $(object)/mySimpleComputer_block3.o
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer_block4.c -o $(object)/mySimpleComputer_block4.o
 
-$(LIB_DIR)/mySimpleComputer2.o: $(LIB_DIR)/mySimpleComputer2.c $(INCLUDE_DIR)/mySimpleComputer.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+	$(compil) $(flag) -c myTerm/src/myTerm_block1.c -o $(object)/myTerm_block1.o
+	$(compil) $(flag) -c myTerm/src/myTerm_block2.c -o $(object)/myTerm_block2.o
 
-$(LIB_DIR)/mySimpleComputer3.o: $(LIB_DIR)/mySimpleComputer3.c $(INCLUDE_DIR)/mySimpleComputer.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+	$(compil) $(flag) -c myBigChars/src/myBigChars_block1.c -o $(object)/myBigChars_block1.o
+	$(compil) $(flag) -c myBigChars/font/font.c -o $(object)/font.o
 
-$(LIB_DIR)/mySimpleComputer4.o: $(LIB_DIR)/mySimpleComputer4.c $(INCLUDE_DIR)/mySimpleComputer.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+	ar rcs library.a $(object)/*.o
 
-$(TERM_DIR)/myTerm.o: $(TERM_DIR)/myTerm.c $(INCLUDE_DIR)/myTerm.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
 
-$(CHARS_DIR)/myBigChars.o: $(CHARS_DIR)/myBigChars.c $(INCLUDE_DIR)/myBigChars.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
 
-$(KEYS_DIR)/myReadKey.o: $(KEYS_DIR)/myReadKey.c $(INCLUDE_DIR)/myReadKey.h
-	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) -c -o $@ $<
+#ЛАБОРАТОРНАЯ №2
+base-mySimpleComputer:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) mySimpleComputer/$(directory)*.c $(testDirectory)/testMySimpleComputer.c -o $(executableDirectory)pr01
 
-clean:
-	rm -f $(LIB_DIR)/*.o $(SRC_DIR)/*.o $(SRC_DIR)/pr01 $(TERM_DIR)/*.o $(CHARS_DIR)/*.o $(FONT_BIN) font_generator
+start-mySimpleComputer:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) mySimpleComputer/$(directory)*.c $(testDirectory)/testMySimpleComputer.c -o $(executableDirectory)pr01
+	./$(executableDirectory)pr01
 
-run:
-	$(SRC_DIR)/pr01
+library-mySimpleComputer:
+	mkdir $(object)
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer.c -o $(object)/mySimpleComputer.o
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer_block2.c -o $(object)/mySimpleComputer_block2.o
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer_block3.c -o $(object)/mySimpleComputer_block3.o
+	$(compil) $(flag) -c mySimpleComputer/src/mySimpleComputer_block4.c -o $(object)/mySimpleComputer_block4.o
+	ar rcs mySimpleComputer.a $(object)/*.o
+	
+
+
+#ЛАБОРАТОРНАЯ №3
+
+base-myTerm:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) $(fullFlagMyTerm) myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+
+start-myTerm:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) $(fullFlagMyTerm) myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_clrscr:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DCLRSCR myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_gotoXY:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DGOTOXY myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-myTerm-mt_getscreensize:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DGETSCREENSIZE myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_setfgcolor:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DSETFGCOLOR myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_setbgcolor:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DSETBGCOLOR myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_setdefaultcolor:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DSETDEFAULTCOLOR myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_setcursorvisible:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DSETCURSORVISIBLE myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+myTerm-mt_delline:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DDELLINE myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+printCell:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTCELL myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+printFlags:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTFLAGS myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole 
+
+printDecodedCommand:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTDECODEDCOMMAND myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+printAccumulator:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTACCUMULATOR myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+printCounters:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTCOUNTERS myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+printTerm:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTTERM myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+printCommand:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DPRINTCOMMAND myTerm/$(directory)*.c $(testDirectory)testMyTerm.c -o $(executableDirectory)/concole
+	./$(executableDirectory)/concole
+
+library-myTerm:
+	mkdir $(object)
+	$(compil) $(flag) -c myTerm/src/myTerm_block1.c -o $(object)/myTerm_block1.o
+	$(compil) $(flag) -c myTerm/src/myTerm_block2.c -o $(object)/myTerm_block2.o
+	ar rcs myTerm.a $(object)/*.o
+
+
+#Лабораторная №4
+
+base-myBigChars:
+	mkdir -p $(executableDirectory)
+	make myBigChars-font
+	$(compil) $(flag) $(fullFlagMyBigChars) myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+
+start-myBigChars:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) $(fullFlagMyBigChars) myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)/concole2
+
+myBigChars-bc_strlen:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DBSSTRLEN myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)concole2
+
+myBigChars-bc_printA:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DBSPRINTA myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)concole2
+
+myBigChars-bc_box:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DBCBOX myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)concole2
+
+myBigChars-bc_setbigcharpos-bc_printbigchar:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DBCSETBIGCHARSPOS myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)concole2
+
+myBigChars-bc_bigcharwrite:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DBCBIGCHARSWRITE myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)concole2
+
+myBigChars-bc_bigcharread:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DBCBIGCHARREAD myBigChars/$(directory)*.c $(testDirectory)testMyBigChars.c -o $(executableDirectory)/concole2
+	./$(executableDirectory)concole2
+
+myBigChars-font:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) myBigChars/font/font.c myBigChars/$(directory)*.c -o $(executableDirectory)/font
+	./$(executableDirectory)font
+
+myBigChars-testFont:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) myBigChars/font/font.c myBigChars/font/fontMain.c myBigChars/$(directory)*.c -o $(executableDirectory)/font
+	./$(executableDirectory)font
+	make clean
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) myBigChars/font/testFont.c myBigChars/$(directory)*.c -o $(executableDirectory)/testFont
+	sh myBigChars/font/checkBigFont.sh
+
+library-myBigChars:
+	mkdir $(object)
+	$(compil) $(flag) -c myBigChars/src/myBigChars_block1.c -o $(object)/myBigChars_block1.o
+	$(compil) $(flag) -c myBigChars/font/font.c -o $(object)/font.o
+	ar rcs myBigChars.a $(object)/*.o
+
+
+
+
+#ЛАБОРАТОРНАЯ №5
+
+myReadkey-base:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) $(fullFlagMyReadkey) myReadkey/*.c $(testDirectory)/testMyReadkey.c -o $(executableDirectory)/concole3
+
+myReadkey-start:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) $(fullFlagMyReadkey) myReadkey/*.c $(testDirectory)/testMyReadkey.c -o $(executableDirectory)/concole3
+	./$(executableDirectory)/concole3
+
+myReadkey-rk_readkey:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DRKREADKEY myReadkey/*.c  $(testDirectory)/testMyReadkey.c -o $(executableDirectory)/concole3
+	./$(executableDirectory)/concole3
+
+myReadkey-rk_mytermrestore-rk_mytermsave:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DMYTERMRESTOREandSAVE myReadkey/*.c $(testDirectory)/testMyReadkey.c -o $(executableDirectory)/concole3
+	./$(executableDirectory)/concole3
+
+myReadkey-rk_readvalue:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DRKREADVALUE myReadkey/*.c $(testDirectory)/testMyReadkey.c -o $(executableDirectory)/concole3
+	./$(executableDirectory)/concole3
+
+myReadkey-rk_mytermregime:
+	mkdir -p $(executableDirectory)
+	$(compil) $(flag) -DRKMYTERMREGIME myReadkey/*.c $(testDirectory)/testMyReadkey.c -o $(executableDirectory)/concole3
+	./$(executableDirectory)/concole3
+
+

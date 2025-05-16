@@ -1,7 +1,0 @@
-*.o
-*.exe
-*/*.o
-*/pr01
-.vs/
-font_generator
-font.bin

@@ -1,81 +1,77 @@
-#ifndef MYSIMPLECOMPUTER_H
-#define MYSIMPLECOMPUTER_H
-
-#include "myBigChars.h"
-#include "myReadKey.h"
-#include "myTerm.h"
-#include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define N 128
-#define MAX_VALUE 16383
-#define MIN_VALUE -16384
 
-#define FLAG_ZERO 0x01 // флаг нуля (ошибка деления на 0)
-#define FLAG_OVERFLOW 0x02 // флаг переполнения
-#define FLAG_MEMORY 0x04 // флаг ошибки выхода за границы памяти
-#define FLAG_IGNORE 0x08 // флаг игнорирования тактовых импульсов
-#define FLAG_ERROR 0x10 // флаг получения неверной команды
-#define REG_COUNT 5
-#define INVALID_REGISTR -1
+#ifndef MYSIMPLECOMPUTER_H
+#define MYSIMPLECOMPUTER_H
 
-#define COMMAND_BITS 7
-#define OPERAND_BITS 7
-#define SIGN_BITS 1
-
-#define MAX_COMMAND 0x7F
-#define MAX_OPERAND 0x7F
-extern int flags;
-extern int Accumulator;
-extern int CounterForComand;
-extern int RAM[N];
-extern int EDITABLE_CELL;
+// блок 1
 
 void printRAM ();
 
-int sc_memoryInit (void);
+int sc_memoryInit (void); // всё зануляет
 
-int sc_memorySet (int address, int value);
+int sc_memorySet (int address, int value); // RAM[address] = value
 
-int sc_memoryGet (int address, int *value);
+int sc_memoryGet (int address, int *value); // value = RAM[address]
 
-int sc_memorySave (char *filename);
+int sc_memorySave (char *filename); // запись в бинарник
 
-int sc_memoryLoad (char *filename);
+int sc_memoryLoad (char *filename); // читает из бинарника
 
-int sc_regInit (void);
+// блок 2
 
-int sc_regSet (int registers, int value);
+int sc_regInit (void); // инициализирует регистр флагов нулями по-умолчанию
 
-int sc_regGet (int registers, int *value);
+int sc_regSet (int registers,
+               int value); // устанавливает значение для регистров флагов по
+                           // маскам в макросах
 
-int sc_accumulatorInit (void);
+int sc_regGet (int registers,
+               int *value); // возвращает значение указанного флага
 
-int sc_accumulatorSet (int value);
+int sc_accumulatorInit (void); // инициализирует массив аккумуляторов
 
-int sc_accumulatorGet (int *value);
+int sc_accumulatorSet (int value); // устанавливает значение аккумулятора
 
-int sc_icounterInit (void);
+int sc_accumulatorGet (int *value); // возвращает значение аккумулятора
 
-int sc_icounterSet (int value);
+int sc_icounterInit (void); // инициализирует счетчик команд
 
-int sc_icounterGet (int *value);
+int sc_icounterSet (int value); // устанавливает значение счетчика команд
 
-int sc_commandValidate (int command);
+int sc_icounterGet (int *value); // возвращает значение счетчика команд
 
-int sc_commandEncode (int sign, int command, int operand, int *value);
+// блок 3
 
-int sc_commandDecode (int value, int *sign, int *command, int *operand);
+int
+sc_commandValidate (int command); // Проверяет корректность значения команды.
 
-void printCell (int address, enum colors fg, enum colors bg);
-void printFlags (void);
-void printDecodedCommand (int value);
-void printAccumulator (void);
-void printCounters (void);
-void printTerm (int address, int input);
-void printCommand (void);
-void printBigCell (void);
-void printInfo ();
+int sc_commandEncode (
+    int sign, int command, int operand,
+    int *value); // Проверяет значения знака, команды и операнда на
+                 // допустимость. Возвращает статус выполнения. Кодирует
+                 // значения в одно целое число по заданному формату.
+
+int sc_commandDecode (
+    int value, int *sign, int *command,
+    int *operand); // Извлекает знак, команду и операнд из закодированного
+                   // значения. Проверяет корректность декодированных значений.
+                   // Возвращает статус выполнения.
+
+// блок 4
+
+void printCell (int address); // выводит на экран содержимое ячейки оперативной
+                              // памяти по указанному адресу
+
+void printFlags (void); // выводит значения флагов
+
+void printDecodedCommand (
+    int value); // выводит переданное значение в разных системах счисления
+
+void printAccumulator (void); // выводит значение аккумулятора
+
+void printCounters (void); // выводит значение счетчика команд
+
 #endif

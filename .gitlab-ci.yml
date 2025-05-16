@@ -1,16 +1,42 @@
-image: registry.csc.sibsutis.ru/ci/git-clang-format:latest
-
 stages:
-  - check-format
-  - build
+  - mySimpleComputer
+  - myTerm
+  - myBigChars
+  - format
+  - job_info
 
-check-format:
-  stage: check-format
-  script:
-    - find . -type f -name '*.[ch]' | xargs clang-format --style=GNU -n --verbose
-    - git diff --exit-code
+before_script:
+  - apk update
+  - apk add --no-cache util-linux-dev make gcc musl-dev build-base linux-headers clang-extra-tools
 
-build:
-  stage: build
+mySimpleComputer:
+  stage: mySimpleComputer
   script:
-    - make
+    - echo "Сборка mySimpleComputer"
+    - make start-mySimpleComputer
+
+myTerm:
+  stage: myTerm
+  script: 
+    - echo "Сборка myTerm"
+    - make base-myTerm
+
+myBigChars:
+  stage: myBigChars
+  script: 
+    - echo "Сборка myBigChars"
+    - make start-myBigChars
+    - make myBigChars-testFont
+
+format:
+  stage: format
+  script:
+    - echo "Форматирование исходников"
+    - find . -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -n {} +
+
+job_info:
+  stage: job_info
+  script:
+    - echo "Информация о системе"
+    - cat /etc/os-release
+    - uname -a
